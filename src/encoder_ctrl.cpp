@@ -126,7 +126,7 @@ void encodersUpdate() {
     int d = enc1.takeDelta();
     if (d != 0) {
         int duty = constrain(ssr1.getDutyCycle() + d * DUTY_STEP, 0, 100);
-        ssr1.setParams(duty, ssr1.getDuration());
+        if (duty != ssr1.getDutyCycle()) ssr1.setParams(duty, ssr1.getDuration());   // skip no-op clicks at the limits
     }
 
     // Encoder 2: duration
@@ -134,7 +134,7 @@ void encodersUpdate() {
     if (d != 0) {
         float dur = ssr1.getDuration() + d * DURATION_STEP;
         if (dur < DURATION_MIN) dur = DURATION_MIN;
-        ssr1.setParams(ssr1.getDutyCycle(), dur);
+        if (dur != ssr1.getDuration()) ssr1.setParams(ssr1.getDutyCycle(), dur);
     }
 
     // Button 1: PWM/ALWAYS_ON -> DISABLED, DISABLED -> PWM
