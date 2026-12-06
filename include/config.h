@@ -22,7 +22,10 @@
 
 // --- Control steps (same as relay-controller) ---
 #define DUTY_STEP      5      // % per detent
-#define DURATION_STEP  0.5f   // seconds per detent
-#define DURATION_MIN   1.0f   // seconds
+// Duration steps per detent (tenths of a second): fine below 1 s, coarse above 10 s.
+#define DURATION_MIN_TENTHS   1     // 0.1 s
+#define DURATION_FINE_TENTHS  1     // 0.1 s, below 1 s
+#define DURATION_MID_TENTHS   5     // 0.5 s, 1-10 s
+#define DURATION_COARSE_TENTHS 10   // 1 s, above 10 s
 #define ENC_SAMPLE_HZ        4000  // timer sampling rate for CLK/DT
 #define ENC_DEBOUNCE_SAMPLES 2     // a pin state must be stable this many samples (0.5 ms)

@@ -132,8 +132,11 @@ void encodersUpdate() {
     // Encoder 2: duration
     d = enc2.takeDelta();
     if (d != 0) {
-        float dur = ssr1.getDuration() + d * DURATION_STEP;
-        if (dur < DURATION_MIN) dur = DURATION_MIN;
+        int t = (int)(ssr1.getDuration() * 10.0f + 0.5f);   // tenths of a second
+        for (; d > 0; d--) t += (t < 10) ? DURATION_FINE_TENTHS : (t < 100) ? DURATION_MID_TENTHS : DURATION_COARSE_TENTHS;
+        for (; d < 0; d++) t -= (t > 100) ? DURATION_COARSE_TENTHS : (t > 10) ? DURATION_MID_TENTHS : DURATION_FINE_TENTHS;
+        if (t < DURATION_MIN_TENTHS) t = DURATION_MIN_TENTHS;
+        float dur = t / 10.0f;
         if (dur != ssr1.getDuration()) ssr1.setParams(ssr1.getDutyCycle(), dur);
     }
 
