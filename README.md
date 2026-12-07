@@ -79,7 +79,7 @@ pio run --target upload
 
 ## Case
 
-[`case/case.scad`](case/case.scad) is a parametric [OpenSCAD](https://openscad.org/) model of the enclosure. It is a 69 × 38 × 44 mm shell with the display and both encoders on the top face and the Feather stack behind the front face. The front has the connector openings and the left side has the micro-USB opening. The bottom is closed by a lid on four M3 heat-set inserts.
+[`case/case.scad`](case/case.scad) is a parametric [OpenSCAD](https://openscad.org/) model of the enclosure. It is a 69 × 38 × 44 mm shell with the display and both encoders on the top face and the Feather stack behind the front face. The front has the connector openings and the left side has the micro-USB opening. The bottom is closed by a lid: two tabs on the front wall engage slots in the lid's front edge, and two M3 countersunk screws go into heat-set inserts in the rear corners.
 
 Export a printable part with:
 
@@ -88,7 +88,7 @@ openscad -D 'part="shell"' -o shell.stl case.scad
 openscad -D 'part="lid"'   -o lid.stl   case.scad
 ```
 
-The `shell` and `plate` parts are exported mirrored, so the STLs are ready to slice. Print the shell top face down and the lid outer face down. The `assembly` part (the default) previews everything together. The previews are in [`assembly.png`](case/assembly.png) and [`bottom_view.png`](case/bottom_view.png).
+The `shell` and `plate` parts are exported mirrored, so the STLs are ready to slice. Print the shell top face down and the lid outer face down. The `assembly` part (the default) previews everything together in OpenSCAD.
 
 The case is still being iterated through test prints.
 

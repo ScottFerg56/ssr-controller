@@ -209,15 +209,26 @@ lid_t        = 3;       // lid thickness (thicker than the walls; the countersun
 lid_clr      = 0.2;     // lid-to-wall clearance
 boss_od      = 6.4;
 boss_len     = 6.5;     // from the lid's inner face toward the top plate
-boss_inset   = 3.0;     // screw axis distance from both inner wall faces
+boss_inset   = 3.0;     // screw axis distance from both inner wall faces (the printed shell: 2.8 mm to the lid edges)
 ins_d        = 3.75;    // insert hole
 ins_depth    = 5.5;     // 4 mm insert + 1.5 mm for displaced plastic
 lid_hole_d   = 3.4;     // M3 clearance
-csk_d        = 6.4;     // countersink head diameter at the outer face (90 deg)
+csk_d        = 5.2;     // countersink head diameter at the outer face (90 deg)
 lid_z0       = case_vh - lid_t;     // shell-local z of the lid's inner face (boss end faces)
+// Front edge: two tabs on the front wall's inner face enter horizontal slots in the lid's front edge.
+// The lid is full size. Assembly: tilt it (rear end low, ~5-15 deg), engage the slots on the tabs, rotate the
+// rear end up into the opening onto the bosses, then fit the two rear screws; the tabs hold the front edge.
+tab_w        = 10;
+tab_t        = 1.0;     // tab thickness (Z)
+tab_len      = 1.2;     // protrusion from the front wall's inner face
+tab_x        = 20;      // tab centres at x = +/- tab_x
+slot_h       = 1.4;     // slot height in the lid (tab_t + 0.4)
+slot_d       = 1.6;     // slot depth into the lid's front edge (tab_len + 0.4)
+slot_xclr    = 0.3;     // extra slot width each side
+lid_len      = case_h - 2*wall - 2*lid_clr;   // FULL width of the opening
 
 function screw_pts() = [
-    for (sx = [-1, 1], sy = [-1, 1]) [sx*(case_w/2 - wall - boss_inset), sy*(case_h/2 - wall - boss_inset)]
+    for (sx = [-1, 1]) [sx*(case_w/2 - wall - boss_inset), case_h/2 - wall - boss_inset]   // rear corners only
 ];
 
 module corner_pt(p) {   // tiny square at the wall corner this boss grows from
@@ -241,11 +252,15 @@ module lid_insert_holes() {
 }
 
 // Bottom lid, outer face on z=0 (prints outer-face-down; the countersinks open onto the bed side and are self-supporting).
+// Drawn in shell-local x, y (seated position: front face lid_clr behind the front wall).
 module lid() {
     lw = case_w - 2*wall - 2*lid_clr;
-    lh = case_h - 2*wall - 2*lid_clr;
+    y0 = -case_h/2 + wall + lid_clr;
     difference() {
-        translate([-lw/2, -lh/2, 0]) cube([lw, lh, lid_t]);
+        translate([-lw/2, y0, 0]) cube([lw, lid_len, lid_t]);
+        for (sx = [-1, 1])
+            translate([sx*tab_x - tab_w/2 - slot_xclr, y0 - 0.01, lid_t/2 - slot_h/2])
+                cube([tab_w + 2*slot_xclr, slot_d + 0.01, slot_h]);
         for (p = screw_pts()) {
             translate([p[0], p[1], -0.01]) cylinder(d = lid_hole_d, h = lid_t + 0.02, $fn = 40);
             translate([p[0], p[1], -0.01]) cylinder(d1 = csk_d + 0.02, d2 = lid_hole_d, h = (csk_d - lid_hole_d)/2 + 0.01, $fn = 40);
@@ -264,6 +279,10 @@ module shell_raw() {
             translate([-case_w/2, -case_h/2, 0]) cube([case_w, wall, case_vh]);                // front
             translate([-case_w/2, case_h/2 - wall, 0]) cube([case_w, wall, case_vh]);          // back
             lid_bosses();
+            // lid tabs on the front wall's inner face
+            for (sx = [-1, 1])
+                translate([sx*tab_x - tab_w/2, -case_h/2 + wall - 0.01, lid_z0 + lid_t/2 - tab_t/2])
+                    cube([tab_w, tab_len + 0.01, tab_t]);
         }
         lid_insert_holes();
         // front: standoff bolt holes
